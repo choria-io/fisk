@@ -19,6 +19,28 @@ func TestBool(t *testing.T) {
 	assert.True(t, *b)
 }
 
+func TestBoolAttachedArgument(t *testing.T) {
+	for _, arg := range []string{"--b=false", "--b=true", "--b=", "--no-b=true"} {
+		t.Run(arg, func(t *testing.T) {
+			app := newTestApp()
+			app.Flag("b", "").Bool()
+			app.Arg("file", "").String()
+			_, err := app.Parse([]string{arg})
+			assert.ErrorIs(t, err, ErrUnexpectedArgument)
+		})
+	}
+}
+
+func TestBoolSeparateArgument(t *testing.T) {
+	app := newTestApp()
+	b := app.Flag("b", "").Bool()
+	file := app.Arg("file", "").String()
+	_, err := app.Parse([]string{"--b", "false"})
+	assert.NoError(t, err)
+	assert.True(t, *b)
+	assert.Equal(t, "false", *file)
+}
+
 func TestNoBool(t *testing.T) {
 	fg := newFlagGroup()
 	f := fg.Flag("b", "").Default("true")

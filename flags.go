@@ -116,6 +116,12 @@ loop:
 			flag.isSetByUser()
 
 			if isBoolFlag(flag.value) {
+				// Only --flag=value queues an argument with the flag's index.
+				// A separate argument is still positional.
+				if len(context.peek) > 0 && flagToken.Equal(context.Peek()) {
+					context.Push(flagToken)
+					return nil, fmt.Errorf("%w for boolean flag '%s'", ErrUnexpectedArgument, flagToken)
+				}
 				if invert {
 					defaultValue = "false"
 				} else {
