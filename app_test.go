@@ -601,6 +601,31 @@ func TestFiskIntrospect(t *testing.T) {
 	assert.NotContains(t, buf.String(), "required flag --required not provided")
 }
 
+func TestDuplicateCommand(t *testing.T) {
+	app := newTestApp()
+	app.Command("run", "")
+	app.Command("run", "")
+
+	_, err := app.Parse([]string{"run"})
+	assert.ErrorIs(t, err, ErrDuplicateCommand)
+	assert.EqualError(t, err, `duplicate command "run"`)
+}
+
+func TestParseWithUsageDuplicateCommand(t *testing.T) {
+	var stderr, usage bytes.Buffer
+	var exits []int
+	app := newTestApp().ErrorWriter(&stderr).UsageWriter(&usage)
+	app.Terminate(func(code int) { exits = append(exits, code) })
+	parent := app.Command("parent", "")
+	parent.Command("child", "")
+	parent.Command("child", "")
+
+	app.MustParseWithUsage([]string{"parent", "child"})
+	assert.Contains(t, stderr.String(), `duplicate command "parent child"`)
+	assert.Empty(t, usage.String())
+	assert.Equal(t, []int{1}, exits)
+}
+
 func TestParseWithUsage(t *testing.T) {
 	var buf bytes.Buffer
 	c := newTestApp()

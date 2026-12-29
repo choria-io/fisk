@@ -921,11 +921,12 @@ func (a *Application) MustParseWithUsage(args []string) (command string) {
 		fmt.Fprintf(a.errorWriter, "error: %v, use --help for full help including flags and arguments\n\n", err)
 		ut = a.errorUsageTemplate
 
-	case errorIs(err, ErrRequiredArgument, ErrRequiredFlag, ErrUnknownLongFlag, ErrUnknownShortFlag, ErrExpectedFlagArgument, ErrFlagCannotRepeat, ErrUnexpectedArgument, ErrDuplicateCommand):
+	case errorIs(err, ErrRequiredArgument, ErrRequiredFlag, ErrUnknownLongFlag, ErrUnknownShortFlag, ErrExpectedFlagArgument, ErrFlagCannotRepeat, ErrUnexpectedArgument):
 		fmt.Fprintf(a.errorWriter, "error: %v\n\n", err)
 
 	default:
 		a.Fatalf("%v", err)
+		return ""
 	}
 
 	pc, _ := a.parseContext(true, args)
