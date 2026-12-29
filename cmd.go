@@ -197,7 +197,7 @@ func (c *cmdGroup) init() error {
 			defaults = append(defaults, cmd.name)
 		}
 		if seen[cmd.name] {
-			return fmt.Errorf("%w %q", ErrDuplicateCommand, cmd.name)
+			return fmt.Errorf("%w %q", ErrDuplicateCommand, cmd.FullCommand())
 		}
 		seen[cmd.name] = true
 		for _, alias := range cmd.aliases {
